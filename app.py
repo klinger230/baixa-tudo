@@ -8,7 +8,7 @@ def baixar():
     url=request.args.get('url','')
     if not url.startswith('http'):return jsonify(erro='link invalido'),400
     try:
-        with yt_dlp.YoutubeDL({'quiet':True,'format':'best[ext=mp4]/best'}) as y:
+        with yt_dlp.YoutubeDL({'quiet':True,'format':'best[ext=mp4]/best','extractor_args':{'youtube':{'player_client':['android','web']}},'http_headers':{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36'}}) as y:
             info=y.extract_info(url,download=False)
         opcoes=[]
         if info.get('url'):opcoes.append({'url':info['url'],'rotulo':info.get('title','video')})
