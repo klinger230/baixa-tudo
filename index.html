@@ -37,7 +37,7 @@ async function tiktok(url){
  if(j&&j.data&&(j.data.play||j.data.hdplay)){mostrar(j.data.hdplay||j.data.play,'Baixar sem marca d\u2019água');return true}
  return false}
 async function cobalt(url){
- const r=await fetch('https://api.cobalt.tools/',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({url:url,videoQuality:'1080'})});
+ const r=await fetch('https://baixa-tudo-cobalt.onrender.com/',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({url:url,videoQuality:'1080'})});
  const j=await r.json();
  if(j&&(j.url)){mostrar(j.url,'Baixar vídeo');return true}
  if(j&&j.picker){j.picker.forEach((p,i)=>mostrar(p.url,'Baixar opção '+(i+1)));return true}
