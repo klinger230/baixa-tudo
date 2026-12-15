@@ -1,58 +1,1925 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BaixaTudo — vídeo do Instagram e TikTok, sem marca d'água</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0b0b10;color:#f4f4f5}
-.wrap{max-width:860px;margin:0 auto;padding:48px 20px}
-h1{font-size:clamp(34px,6vw,56px);line-height:1.02;margin:10px 0}
-h1 em{color:#a78bfa;font-style:normal}.sub{color:#a1a1aa;font-size:18px}
-.redes{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0}
-.rede{border:1px solid #2a2a35;border-radius:999px;padding:8px 14px;font-size:13px;letter-spacing:.08em}
-.rede b{color:#a78bfa}
-.caixa{background:#14141c;border:1px solid #262633;border-radius:20px;padding:22px}
-input{width:100%;padding:16px;border-radius:14px;border:1px solid #333344;background:#0b0b10;color:#fff;font-size:16px}
-button{width:100%;margin-top:12px;padding:16px;border:0;border-radius:14px;background:#7c3aed;color:#fff;font-size:17px;font-weight:800;cursor:pointer}
-#status{margin-top:14px;color:#c4b5fd;min-height:24px}
-#resultado a{display:block;margin-top:10px;background:#1e1b2e;border:1px solid #7c3aed;color:#fff;padding:14px;border-radius:14px;text-decoration:none;font-weight:700}
-.nota{color:#71717a;font-size:13px;margin-top:18px;line-height:1.6}
-@keyframes sobe{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-.wrap>*{animation:sobe .8s ease both}.wrap>*:nth-child(2){animation-delay:.08s}.wrap>*:nth-child(3){animation-delay:.16s}.wrap>*:nth-child(4){animation-delay:.24s}
-</style></head><body><div class="wrap">
-<div style="color:#a78bfa;letter-spacing:.2em;font-size:12px">BAIXATUDO · GRÁTIS · SEM CADASTRO</div>
-<h1>Colou o link,<br>baixou <em>sem marca d'água</em>.</h1>
-<p class="sub">Instagram e TikTok num conversor só.</p>
-<div class="redes"><span class="rede"><b>◎</b> Instagram</span><span class="rede"><b>♪</b> TikTok sem marca</span></div>
-<div class="caixa">
-<input id="link" placeholder="Cole o link do vídeo aqui…">
-<button id="baixar">Baixar vídeo</button>
-<div id="status"></div><div id="resultado"></div>
-</div>
-<p class="nota">TikTok: buscamos a versão limpa, sem a marca d'água. Baixe só conteúdo seu ou com permissão do dono. Se uma rede bloquear, o site avisa na hora — sem fingir que baixou.</p>
-</div>
-<script>
-const $=id=>document.getElementById(id);
-function mostrar(url,rotulo){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='⬇ '+rotulo;$('resultado').appendChild(a)}
-async function tiktok(url){
- const r=await fetch('https://www.tikwm.com/api/?url='+encodeURIComponent(url));
- const j=await r.json();
- if(j&&j.data&&(j.data.play||j.data.hdplay)){mostrar(j.data.hdplay||j.data.play,'Baixar sem marca d\u2019água');return true}
- return false}
-async function cobalt(url){
- const r=await fetch('https://baixa-tudo-cobalt.onrender.com/',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({url:url,videoQuality:'1080'})});
- const j=await r.json();
- if(j&&(j.url)){mostrar(j.url,'Baixar vídeo');return true}
- if(j&&j.picker){j.picker.forEach((p,i)=>mostrar(p.url,'Baixar opção '+(i+1)));return true}
- return false}
-$('baixar').addEventListener('click',async()=>{
- const url=$('link').value.trim();$('resultado').innerHTML='';
- if(!/^https?:\/\//.test(url)){$('status').textContent='Cola um link válido primeiro.';return}
- $('status').textContent='Buscando a versão limpa…';
- try{
-  let ok=false;
-  if(/tiktok\.com/.test(url))ok=await tiktok(url);
-  if(!ok){const r=await fetch('https://baixa-tudo-y1j7.onrender.com/baixar?url='+encodeURIComponent(url));
-   const j=await r.json();
-   if(j.opcoes&&j.opcoes.length){j.opcoes.forEach((o,i)=>mostrar(o.url,'Baixar '+(o.rotulo||('opção '+(i+1)))));ok=true}}
-  $('status').textContent=ok?'Pronto! Clica pra baixar.':'A rede bloqueou esse link agora. Tenta de novo em instantes ou outro link.';
- }catch(e){$('status').textContent='A rede bloqueou esse link agora. Tenta de novo em instantes.'}
-});
-</script></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BaixaTudo — vídeo do Instagram e TikTok, sem marca d'água</title>
+  <meta name="description" content="Baixe vídeos do Instagram e TikTok sem marca d'água em HD, grátis e sem cadastro. Cole o link e baixe direto no navegador.">
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS — SOCIAL CREATOR STUDIO (OBSIDIAN DARK & CLEAN LIGHT)
+       ========================================================================== */
+    :root,
+    html[data-theme="dark"] {
+      --bg: #07070B;
+      --surface: #101018;
+      --surface-2: #161622;
+      --surface-hover: #1C1C2B;
+      --glass: rgba(16, 16, 24, 0.78);
+      --border: #222232;
+      --border-strong: #32324A;
+
+      --text: #F4F4F8;
+      --text-secondary: #A1A1B5;
+      --text-muted: #71718A;
+
+      --magenta: #F43F5E;
+      --pink: #EC4899;
+      --violet: #8B5CF6;
+      --cyan: #06B6D4;
+      --cyan-bright: #22D3EE;
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.32);
+      --danger: #FB7185;
+      --danger-soft: rgba(244, 63, 94, 0.14);
+      --danger-border: rgba(244, 63, 94, 0.34);
+
+      --grad-brand: linear-gradient(135deg, #F43F5E 0%, #EC4899 45%, #8B5CF6 100%);
+      --grad-insta: linear-gradient(135deg, #F59E0B 0%, #F43F5E 50%, #A855F7 100%);
+      --grad-tiktok: linear-gradient(135deg, #06B6D4 0%, #EC4899 100%);
+
+      --header-bg: rgba(7, 7, 11, 0.82);
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.38);
+      --shadow-md: 0 20px 50px -12px rgba(0, 0, 0, 0.65);
+      --shadow-glow: 0 12px 32px -6px rgba(236, 72, 153, 0.42);
+      --ring: 0 0 0 3px rgba(139, 92, 246, 0.38);
+
+      --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --r-sm: 10px;
+      --r-md: 14px;
+      --r-lg: 18px;
+      --r-xl: 24px;
+      --r-pill: 999px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #FAFAFC;
+      --surface: #FFFFFF;
+      --surface-2: #F3F3F8;
+      --surface-hover: #EAEAF2;
+      --glass: rgba(255, 255, 255, 0.86);
+      --border: #E4E4EC;
+      --border-strong: #D1D1E0;
+
+      --text: #111118;
+      --text-secondary: #525266;
+      --text-muted: #76768C;
+
+      --cyan-bright: #0891B2;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --danger: #E11D48;
+      --danger-soft: #FFF1F2;
+      --danger-border: #FECDD3;
+
+      --header-bg: rgba(250, 250, 252, 0.86);
+      --shadow-sm: 0 2px 10px rgba(17, 17, 24, 0.05);
+      --shadow-md: 0 18px 42px -12px rgba(17, 17, 24, 0.09);
+      --shadow-glow: 0 12px 30px -6px rgba(244, 63, 94, 0.32);
+      --ring: 0 0 0 3px rgba(139, 92, 246, 0.25);
+    }
+
+    /* ==========================================================================
+       RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    h1, h2, h3, h4, button, .brand-name { font-family: var(--font-display); }
+    button, input, a { font-family: inherit; }
+
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: none;
+      box-shadow: var(--ring);
+    }
+
+    .container { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+
+    /* Barra de progresso de rolagem no topo */
+    #scrollProgress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--grad-brand);
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.55);
+      z-index: 150;
+      pointer-events: none;
+      transition: width 0.08s linear;
+    }
+
+    /* ==========================================================================
+       ORBES AMBIENTAIS FLUTUANTES (GPU TRANSFORM)
+       ========================================================================== */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.18;
+      will-change: transform;
+      animation: orbDrift 18s ease-in-out infinite alternate;
+    }
+
+    html[data-theme="light"] .ambient-orb { opacity: 0.11; }
+
+    .orb-1 {
+      width: 500px;
+      height: 500px;
+      top: -170px;
+      left: 8%;
+      background: radial-gradient(circle, #F43F5E, transparent 70%);
+    }
+
+    .orb-2 {
+      width: 460px;
+      height: 460px;
+      top: -90px;
+      right: 6%;
+      background: radial-gradient(circle, #8B5CF6, transparent 70%);
+      animation-delay: -6s;
+      animation-duration: 22s;
+    }
+
+    .orb-3 {
+      width: 380px;
+      height: 380px;
+      bottom: -140px;
+      left: 42%;
+      background: radial-gradient(circle, #06B6D4, transparent 70%);
+      animation-delay: -11s;
+      animation-duration: 25s;
+    }
+
+    @keyframes orbDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(32px, 24px, 0) scale(1.06); }
+      100% { transform: translate3d(-24px, 38px, 0) scale(0.95); }
+    }
+
+    /* ==========================================================================
+       CABEÇALHO FIXO MINIMALISTA
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      height: 68px;
+      background: var(--header-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .brand:hover .brand-mark { transform: rotate(-6deg) scale(1.07); }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-name span {
+      background: var(--grad-brand);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-links a {
+      padding: 8px 13px;
+      border-radius: var(--r-sm);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-links a:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .header-ext {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .header-ext:hover {
+      background: var(--surface-hover);
+      border-color: var(--violet);
+      color: var(--text);
+    }
+
+    /* ==========================================================================
+       HERO & BADGES DE PLATAFORMA COM DETECÇÃO AO VIVO
+       ========================================================================== */
+    .hero {
+      padding: 52px 0 30px;
+      text-align: center;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .hero-anim {
+      animation: heroRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .hero-anim.d1 { animation-delay: 0.06s; }
+    .hero-anim.d2 { animation-delay: 0.14s; }
+    .hero-anim.d3 { animation-delay: 0.22s; }
+
+    @keyframes heroRise {
+      from { opacity: 0; transform: translate3d(0, 18px, 0); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--magenta);
+      box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55);
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      50% { box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); }
+    }
+
+    .hero h1 {
+      font-size: clamp(34px, 5.8vw, 58px);
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+      margin-bottom: 16px;
+    }
+
+    .grad-animated {
+      background: linear-gradient(90deg, #F43F5E, #EC4899, #8B5CF6, #06B6D4, #F43F5E);
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradFlow 6s linear infinite;
+    }
+
+    @keyframes gradFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 240% 50%; }
+    }
+
+    .hero-sub {
+      font-size: clamp(15.5px, 1.8vw, 18px);
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin: 0 auto 24px;
+    }
+
+    .platform-badges {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .platform-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, color 0.22s ease, background 0.22s ease;
+    }
+
+    .platform-badge.active-insta {
+      color: #FFFFFF;
+      border-color: transparent;
+      background: var(--grad-insta);
+      box-shadow: 0 8px 24px -4px rgba(244, 63, 94, 0.5);
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .platform-badge.active-tiktok {
+      color: #FFFFFF;
+      border-color: transparent;
+      background: var(--grad-tiktok);
+      box-shadow: 0 8px 24px -4px rgba(6, 182, 212, 0.5);
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    /* ==========================================================================
+       SMART LINK BOX (CAIXA PRINCIPAL COM BORDA LUMINOSA)
+       ========================================================================== */
+    .smart-box-wrap {
+      max-width: 780px;
+      margin: 26px auto 0;
+      position: relative;
+      border-radius: calc(var(--r-xl) + 2px);
+      padding: 1.5px;
+      background: var(--border);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: var(--shadow-md);
+    }
+
+    .smart-box-wrap.focused {
+      background: var(--grad-brand);
+      box-shadow: 0 20px 55px -15px rgba(236, 72, 153, 0.32), 0 0 0 4px rgba(139, 92, 246, 0.14);
+    }
+
+    .smart-box-wrap.focused.is-tiktok {
+      background: var(--grad-tiktok);
+      box-shadow: 0 20px 55px -15px rgba(6, 182, 212, 0.34), 0 0 0 4px rgba(6, 182, 212, 0.14);
+    }
+
+    .smart-box-wrap.focused.is-insta {
+      background: var(--grad-insta);
+      box-shadow: 0 20px 55px -15px rgba(244, 63, 94, 0.36), 0 0 0 4px rgba(244, 63, 94, 0.14);
+    }
+
+    .smart-box {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: var(--r-xl);
+      padding: 24px;
+    }
+
+    .input-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      padding: 6px 8px 6px 14px;
+      gap: 8px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-shell:focus-within {
+      border-color: var(--violet);
+    }
+
+    .input-shell.shake {
+      border-color: var(--danger);
+      animation: inputShake 0.38s ease;
+    }
+
+    @keyframes inputShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .input-lead-ic { color: var(--text-muted); flex-shrink: 0; display: grid; place-items: center; }
+
+    #link {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 15.5px;
+      padding: 11px 4px;
+    }
+
+    #link:focus-visible { box-shadow: none; }
+    #link::placeholder { color: var(--text-muted); }
+
+    .detected-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: var(--r-pill);
+      color: #FFFFFF;
+      white-space: nowrap;
+      flex-shrink: 0;
+      animation: popScale 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .detected-tag.insta { background: var(--grad-insta); }
+    .detected-tag.tiktok { background: var(--grad-tiktok); }
+
+    @keyframes popScale {
+      from { opacity: 0; transform: scale(0.86); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .input-inner-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .input-inner-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .input-clear-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    /* Botão principal Baixar vídeo */
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      margin-top: 14px;
+      height: 54px;
+      border: 0;
+      border-radius: var(--r-md);
+      background: var(--grad-brand);
+      color: #FFFFFF;
+      font-size: 16.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: var(--shadow-glow);
+      transition: transform 0.15s ease, filter 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+      transform: translateX(-130%);
+      animation: shimmer 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes shimmer {
+      0%, 62% { transform: translateX(-130%); }
+      90%, 100% { transform: translateX(130%); }
+    }
+
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      transform: scale(0);
+      animation: rippleAnim 0.52s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim { to { transform: scale(2.8); opacity: 0; } }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Barra de loading animada */
+    .loading-bar-wrap {
+      margin-top: 14px;
+      height: 5px;
+      border-radius: var(--r-pill);
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .loading-bar-fill {
+      height: 100%;
+      width: 40%;
+      border-radius: var(--r-pill);
+      background: var(--grad-brand);
+      animation: loadingSlide 1.2s ease-in-out infinite;
+    }
+
+    @keyframes loadingSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(280%); }
+    }
+
+    /* Status & Aviso de Wake-up */
+    #status {
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+    }
+
+    #status.is-loading { color: var(--violet); }
+    #status.is-ok { color: var(--emerald); }
+    #status.is-err { color: var(--danger); }
+
+    .slow-hint {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       ÁREA DE RESULTADOS & PRÉVIA DO VÍDEO
+       ========================================================================== */
+    #resultado {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .preview-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      animation: resSlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .preview-thumb {
+      width: 92px;
+      height: 92px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .preview-meta { min-width: 0; flex: 1; }
+    .preview-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .preview-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .download-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 13px 15px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      animation: resSlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .download-card:hover {
+      border-color: var(--violet);
+      transform: translateY(-2px);
+    }
+
+    @keyframes resSlide {
+      from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.985); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .dl-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .dl-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--grad-brand);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .dl-label { font-weight: 700; font-size: 14.5px; color: var(--text); }
+    .dl-sub { font-size: 12px; color: var(--text-muted); }
+
+    .dl-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn-dl {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: var(--r-sm);
+      background: var(--grad-brand);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-dl:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-copy-url {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-copy-url:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--violet);
+    }
+
+    /* Histórico Recente */
+    .history-wrap {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .history-clear {
+      background: transparent;
+      border: 0;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .history-clear:hover { color: var(--danger); }
+
+    .history-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .history-item:hover { border-color: var(--violet); background: var(--surface-hover); }
+    .history-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; color: var(--text-secondary); }
+    .history-plat {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    /* Aviso Ético */
+    .ethics-note {
+      max-width: 780px;
+      margin: 18px auto 0;
+      padding: 14px 18px;
+      border-radius: var(--r-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .ethics-note svg { color: var(--violet); flex-shrink: 0; margin-top: 2px; }
+
+    /* ==========================================================================
+       SEÇÕES ABAIXO DA FERRAMENTA (COMO USAR, RECURSOS, FAQ, FAVORITOS)
+       ========================================================================== */
+    .page-section { margin: 72px 0; }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--pink);
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: clamp(26px, 3.6vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .section-lead { font-size: 15.5px; color: var(--text-secondary); max-width: 620px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 28px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 28px; }
+
+    .spot-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .spot-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(236, 72, 153, 0.12), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .spot-card:hover::before { opacity: 1; }
+    .spot-card:hover { border-color: var(--violet); transform: translateY(-4px); }
+
+    .card-ic {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--pink);
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+    }
+
+    .spot-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .spot-card p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+
+    /* FAQ Accordion */
+    .faq-list { margin-top: 24px; border-top: 1px solid var(--border); }
+    .faq-item { border-bottom: 1px solid var(--border); }
+
+    .faq-trigger {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      padding: 18px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: color 0.15s ease;
+    }
+
+    .faq-trigger:hover { color: var(--pink); }
+
+    .faq-plus {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      line-height: 1;
+      color: var(--pink);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-plus { transform: rotate(45deg); }
+
+    .faq-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    .faq-item.open .faq-panel { grid-template-rows: 1fr; opacity: 1; }
+    .faq-panel-inner { overflow: hidden; }
+    .faq-panel-inner p {
+      padding: 0 4px 18px;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      max-width: 780px;
+    }
+
+    /* Card Favoritos + Compartilhar */
+    .share-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 28px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .share-card h3 { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+    .share-card p { font-size: 14px; color: var(--text-secondary); }
+
+    .share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-pill:hover { background: var(--surface-hover); border-color: var(--violet); transform: translateY(-1px); }
+    .btn-pill.accent { background: var(--grad-brand); border-color: transparent; color: #FFFFFF; }
+
+    /* Scroll reveal seguro */
+    .reveal {
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ==========================================================================
+       RODAPÉ PROFISSIONAL
+       ========================================================================== */
+    .site-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 28px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-credit { font-size: 13px; color: var(--text-secondary); margin-top: 6px; }
+    .footer-credit a { color: var(--pink); font-weight: 600; text-decoration: none; }
+    .footer-credit a:hover { text-decoration: underline; }
+
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .footer-links a { font-size: 13px; font-weight: 600; color: var(--text-secondary); text-decoration: none; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* ==========================================================================
+       TOAST NOTIFICATIONS (CANTO INFERIOR DIREITO)
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 180;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      position: relative;
+      overflow: hidden;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 16px 15px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      max-width: 360px;
+      opacity: 0;
+      transform: translate3d(20px, 0, 0);
+      transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.show { opacity: 1; transform: none; }
+    .toast-ic { color: var(--emerald); flex-shrink: 0; }
+    .toast.error .toast-ic { color: var(--danger); }
+
+    .toast-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 100%;
+      background: var(--grad-brand);
+      transform-origin: left;
+      animation: toastShrink 3.3s linear forwards;
+      pointer-events: none;
+    }
+
+    @keyframes toastShrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+    /* ==========================================================================
+       RESPONSIVIDADE
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links, .header-ext span { display: none; }
+      .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .smart-box { padding: 18px 16px; }
+      .detected-tag { display: none; }
+      .preview-card { flex-direction: column; align-items: flex-start; }
+      .preview-thumb { width: 100%; height: 180px; }
+      .dl-actions { width: 100%; }
+      .btn-dl, .btn-copy-url { flex: 1; justify-content: center; }
+      .toast-container { left: 16px; right: 16px; bottom: 16px; }
+      .toast { max-width: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scrollProgress" aria-hidden="true"></div>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <!-- CABEÇALHO FIXO -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#baixar-secao" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="btLogoGrad" x1="0" y1="0" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F43F5E"/>
+                <stop offset="50%" stop-color="#EC4899"/>
+                <stop offset="100%" stop-color="#8B5CF6"/>
+              </linearGradient>
+            </defs>
+            <rect width="38" height="38" rx="11" fill="url(#btLogoGrad)"/>
+            <!-- Símbolo Play + Seta de Download integrada -->
+            <path d="M13 11.5L21 16L13 20.5V11.5Z" fill="#FFFFFF" opacity="0.92"/>
+            <path d="M23.5 14.5V24.5M23.5 24.5L19.5 20.5M23.5 24.5L27.5 20.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="18.5" y1="28" x2="28.5" y2="28" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+          </svg>
+        </span>
+        <span class="brand-name">Baixa<span>Tudo</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#baixar-secao">Baixar</a>
+        <a href="#como-usar">Como usar</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#duvidas">Dúvidas</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btnTema" title="Alternar modo claro/escuro" aria-label="Alternar modo claro/escuro">
+          <svg id="iconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg id="iconMoon" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+
+        <a href="https://klingersa.com.br/" target="_blank" rel="noopener" class="header-ext">
+          <span>Outros projetos</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="baixar-secao">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="eyebrow-pill hero-anim">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>BAIXATUDO · GRÁTIS · SEM CADASTRO</span>
+      </div>
+      <h1 class="hero-anim d1">Colou o link,<br>baixou <span class="grad-animated">sem marca d'água</span>.</h1>
+      <p class="hero-sub hero-anim d2">Instagram e TikTok num só lugar — rápido, limpo e direto no navegador.</p>
+
+      <div class="platform-badges hero-anim d3">
+        <span class="platform-badge" id="badgeInsta">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+          Instagram Reels &amp; Vídeos
+        </span>
+        <span class="platform-badge" id="badgeTiktok">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path></svg>
+          TikTok sem marca d'água
+        </span>
+      </div>
+    </section>
+
+    <!-- SMART LINK BOX -->
+    <section aria-label="Baixar vídeo por link">
+      <div class="smart-box-wrap" id="smartBoxWrap">
+        <div class="smart-box">
+          <div class="input-shell" id="inputShell">
+            <span class="input-lead-ic" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+            </span>
+            <input type="url" id="link" autocomplete="off" placeholder="Cole o link do Instagram ou TikTok aqui…">
+            <span id="detectedTag" class="detected-tag hidden"></span>
+            <button type="button" id="btnLimpar" class="input-inner-btn input-clear-btn hidden" title="Limpar campo" aria-label="Limpar campo">&times;</button>
+            <button type="button" id="btnColar" class="input-inner-btn" title="Colar link da área de transferência">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              Colar
+            </button>
+          </div>
+
+          <button type="button" id="baixar" class="btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span id="baixarLabel">Baixar vídeo</span>
+          </button>
+
+          <div id="loadingBar" class="loading-bar-wrap hidden" aria-hidden="true">
+            <div class="loading-bar-fill"></div>
+          </div>
+
+          <div id="status" role="status" aria-live="polite"></div>
+          <div id="slowHint" class="slow-hint hidden">
+            O servidor gratuito pode estar acordando após um período inativo — aguarde só mais alguns segundos…
+          </div>
+
+          <div id="resultado"></div>
+
+          <!-- Histórico Recente -->
+          <div id="historyWrap" class="history-wrap hidden">
+            <div class="history-head">
+              <span>Histórico recente</span>
+              <button type="button" id="btnClearHistory" class="history-clear">Limpar histórico</button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aviso transparente e ético -->
+      <div class="ethics-note">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+        <p>TikTok: buscamos a versão limpa, sem a marca d'água. Baixe só conteúdo seu ou com permissão do dono. Se uma rede bloquear, o site avisa na hora — sem fingir que baixou.</p>
+      </div>
+    </section>
+
+    <!-- COMO FUNCIONA (3 PASSOS) -->
+    <section class="page-section reveal" id="como-usar">
+      <div class="section-eyebrow">Passo a passo</div>
+      <h2 class="section-title">Como baixar em 3 passos</h2>
+      <p class="section-lead">Sem instalar aplicativo, sem criar conta e sem telas cheias de propaganda.</p>
+
+      <div class="grid-3">
+        <div class="spot-card">
+          <div class="card-ic mono" style="font-weight:800">01</div>
+          <h3>Copie o link</h3>
+          <p>No Instagram ou TikTok, toque em <strong>Compartilhar</strong> e depois em <strong>Copiar link</strong> do vídeo ou Reel.</p>
+        </div>
+        <div class="spot-card">
+          <div class="card-ic mono" style="font-weight:800">02</div>
+          <h3>Cole no BaixaTudo</h3>
+          <p>Toque no botão <strong>Colar</strong> acima ou dê Ctrl+V. A plataforma é detectada automaticamente na hora.</p>
+        </div>
+        <div class="spot-card">
+          <div class="card-ic mono" style="font-weight:800">03</div>
+          <h3>Baixe limpo em HD</h3>
+          <p>Clique em <strong>Baixar vídeo</strong> e escolha a opção em alta definição (ou apenas o áudio MP3, quando disponível).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIFERENCIAIS -->
+    <section class="page-section reveal" id="recursos">
+      <div class="section-eyebrow">Diferenciais</div>
+      <h2 class="section-title">Feito para ser rápido e honesto</h2>
+      <div class="grid-4">
+        <div class="spot-card">
+          <div class="card-ic">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          </div>
+          <h3>Sem marca d'água</h3>
+          <p>Buscamos o vídeo original limpo do TikTok em HD, além da opção de áudio MP3 separado.</p>
+        </div>
+        <div class="spot-card">
+          <div class="card-ic">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path></svg>
+          </div>
+          <h3>Instagram &amp; TikTok</h3>
+          <p>Um único lugar para Reels, vídeos públicos do Instagram e vídeos do TikTok.</p>
+        </div>
+        <div class="spot-card">
+          <div class="card-ic">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </div>
+          <h3>Transparência real</h3>
+          <p>Sem botões falsos nem redirecionamento malicioso. Se a rede bloquear, avisamos na hora.</p>
+        </div>
+        <div class="spot-card">
+          <div class="card-ic">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          </div>
+          <h3>Grátis e sem cadastro</h3>
+          <p>Não pede login, não pede senha da sua conta e funciona no celular ou no computador.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DÚVIDAS FREQUENTES -->
+    <section class="page-section reveal" id="duvidas">
+      <div class="section-eyebrow">Dúvidas</div>
+      <h2 class="section-title">Perguntas frequentes</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>O vídeo do TikTok vem mesmo sem marca d'água?</span>
+            <span class="faq-plus" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel"><div class="faq-panel-inner">
+            <p>Sim! Buscamos diretamente a versão limpa em HD sem o logotipo flutuante do TikTok e, quando disponível, também liberamos o áudio em MP3.</p>
+          </div></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>Funciona com Instagram Reels e carrosséis?</span>
+            <span class="faq-plus" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel"><div class="faq-panel-inner">
+            <p>Sim, funciona com Reels, vídeos e publicações públicas do Instagram. Se a postagem tiver várias mídias, exibimos cada opção para você baixar.</p>
+          </div></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>Precisa instalar aplicativo ou fazer login?</span>
+            <span class="faq-plus" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel"><div class="faq-panel-inner">
+            <p>Não. O BaixaTudo roda direto no navegador do seu celular ou computador, sem pedir cadastro nem acesso à sua conta.</p>
+          </div></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>Por que às vezes aparece que a rede bloqueou?</span>
+            <span class="faq-plus" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel"><div class="faq-panel-inner">
+            <p>Contas privadas, vídeos removidos ou limitações temporárias das plataformas podem impedir o acesso. Quando isso acontece, avisamos de forma transparente para você tentar novamente em instantes.</p>
+          </div></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>É permitido baixar qualquer vídeo?</span>
+            <span class="faq-plus" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel"><div class="faq-panel-inner">
+            <p>Recomendamos baixar apenas conteúdos de sua própria autoria, backups dos seus vídeos ou materiais com autorização expressa do criador original.</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SALVE NOS FAVORITOS + COMPARTILHE -->
+    <section class="page-section reveal">
+      <div class="share-card">
+        <div>
+          <h3>Salve nos favoritos e compartilhe</h3>
+          <p>Guarde o BaixaTudo para usar sempre que precisar salvar um vídeo limpo.</p>
+        </div>
+        <div class="share-actions">
+          <button type="button" id="btnFavoritar" class="btn-pill accent">★ Favoritar</button>
+          <button type="button" id="btnCopiarSite" class="btn-pill">Copiar link</button>
+          <a id="shareWa" class="btn-pill" target="_blank" rel="noopener">WhatsApp</a>
+          <a id="shareFb" class="btn-pill" target="_blank" rel="noopener">Facebook</a>
+          <a id="shareX" class="btn-pill" target="_blank" rel="noopener">Twitter / X</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a href="#baixar-secao" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="38" height="38" rx="11" fill="url(#btLogoGrad)"/>
+              <path d="M13 11.5L21 16L13 20.5V11.5Z" fill="#FFFFFF" opacity="0.92"/>
+              <path d="M23.5 14.5V24.5M23.5 24.5L19.5 20.5M23.5 24.5L27.5 20.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-name">Baixa<span>Tudo</span></span>
+        </a>
+        <div class="footer-credit">Feito pelo Klinger · <a href="https://klingersa.com.br/" target="_blank" rel="noopener">klingersa.com.br</a></div>
+      </div>
+
+      <div class="footer-links">
+        <a href="#baixar-secao">Baixar</a>
+        <a href="#como-usar">Como usar</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#duvidas">Dúvidas</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const $ = id => document.getElementById(id);
+      const HISTORY_KEY = "baixatudo_history_v1";
+
+      function escapeHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatDuration(sec) {
+        const s = Math.max(0, Math.round(Number(sec) || 0));
+        if (!s) return "";
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return m + ":" + String(r).padStart(2, "0");
+      }
+
+      async function copiarTexto(texto) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(texto);
+            return true;
+          } catch (_) {}
+        }
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = texto;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function showToast(msg, isError) {
+        const container = $("toastContainer");
+        const el = document.createElement("div");
+        el.className = "toast" + (isError ? " error" : "");
+        const ic = isError
+          ? '<svg class="toast-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>'
+          : '<svg class="toast-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
+        el.innerHTML = ic + "<span>" + escapeHtml(msg) + '</span><span class="toast-bar"></span>';
+        container.appendChild(el);
+        requestAnimationFrame(() => el.classList.add("show"));
+        setTimeout(() => {
+          el.classList.remove("show");
+          setTimeout(() => el.remove(), 260);
+        }, 3300);
+      }
+
+      /* ======================================================================
+         TEMA CLARO / ESCURO (OBSIDIAN DARK PADRÃO)
+         ====================================================================== */
+      (function initTheme() {
+        const html = document.documentElement;
+        const sun = $("iconSun");
+        const moon = $("iconMoon");
+
+        function aplicar(tema) {
+          const isDark = tema !== "light";
+          html.setAttribute("data-theme", isDark ? "dark" : "light");
+          sun.classList.toggle("hidden", !isDark);
+          moon.classList.toggle("hidden", isDark);
+          try { localStorage.setItem("baixatudo-theme", isDark ? "dark" : "light"); } catch (_) {}
+        }
+
+        let salvo = "dark";
+        try { salvo = localStorage.getItem("baixatudo-theme") || "dark"; } catch (_) {}
+        aplicar(salvo);
+
+        $("btnTema").addEventListener("click", () => {
+          aplicar(html.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        });
+      })();
+
+      /* Barra de progresso de rolagem */
+      window.addEventListener("scroll", () => {
+        const h = document.documentElement;
+        const d = h.scrollHeight - h.clientHeight;
+        $("scrollProgress").style.width = d > 0 ? (h.scrollTop / d * 100) + "%" : "0%";
+      }, { passive: true });
+
+      /* Efeito ripple no botão principal */
+      $("baixar").addEventListener("click", e => {
+        const btn = $("baixar");
+        if (btn.disabled) return;
+        const r = btn.getBoundingClientRect();
+        const s = Math.max(r.width, r.height);
+        const rip = document.createElement("span");
+        rip.className = "btn-ripple";
+        rip.style.width = rip.style.height = s + "px";
+        rip.style.left = (e.clientX - r.left - s / 2) + "px";
+        rip.style.top = (e.clientY - r.top - s / 2) + "px";
+        btn.appendChild(rip);
+        setTimeout(() => rip.remove(), 540);
+      });
+
+      /* Spotlight radial nos cards */
+      document.addEventListener("pointermove", e => {
+        const card = e.target.closest(".spot-card");
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        card.style.setProperty("--my", (e.clientY - r.top) + "px");
+      }, { passive: true });
+
+      /* Scroll Reveal seguro com fallback garantido */
+      (function initReveal() {
+        const els = document.querySelectorAll(".reveal");
+        const show = el => el.classList.add("visible");
+        if ("IntersectionObserver" in window) {
+          const obs = new IntersectionObserver(entries => {
+            entries.forEach(en => {
+              if (en.isIntersecting) { show(en.target); obs.unobserve(en.target); }
+            });
+          }, { threshold: 0.05 });
+          els.forEach(el => obs.observe(el));
+        } else {
+          els.forEach(show);
+        }
+        setTimeout(() => els.forEach(show), 1200);
+      })();
+
+      /* Acordeão FAQ */
+      document.querySelectorAll(".faq-trigger").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = btn.closest(".faq-item");
+          const open = item.classList.toggle("open");
+          btn.setAttribute("aria-expanded", String(open));
+        });
+      });
+
+      /* ======================================================================
+         DETECÇÃO EM TEMPO REAL DA PLATAFORMA & SMART LINK BOX
+         ====================================================================== */
+      const linkInput = $("link");
+      const smartWrap = $("smartBoxWrap");
+      const badgeInsta = $("badgeInsta");
+      const badgeTiktok = $("badgeTiktok");
+      const detectedTag = $("detectedTag");
+      const btnLimpar = $("btnLimpar");
+
+      function detectarPlataforma(url) {
+        if (/tiktok\.com/i.test(url)) return "tiktok";
+        if (/instagram\.com|instagr\.am/i.test(url)) return "insta";
+        return "";
+      }
+
+      function atualizarEstadoInput() {
+        const val = linkInput.value.trim();
+        btnLimpar.classList.toggle("hidden", !val);
+
+        const plat = detectarPlataforma(val);
+        badgeInsta.classList.toggle("active-insta", plat === "insta");
+        badgeTiktok.classList.toggle("active-tiktok", plat === "tiktok");
+        smartWrap.classList.toggle("is-insta", plat === "insta");
+        smartWrap.classList.toggle("is-tiktok", plat === "tiktok");
+
+        if (plat === "tiktok") {
+          detectedTag.textContent = "TikTok";
+          detectedTag.className = "detected-tag tiktok";
+        } else if (plat === "insta") {
+          detectedTag.textContent = "Instagram";
+          detectedTag.className = "detected-tag insta";
+        } else {
+          detectedTag.className = "detected-tag hidden";
+        }
+      }
+
+      linkInput.addEventListener("focus", () => smartWrap.classList.add("focused"));
+      linkInput.addEventListener("blur", () => smartWrap.classList.remove("focused"));
+      linkInput.addEventListener("input", atualizarEstadoInput);
+      linkInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          executarBusca();
+        }
+      });
+
+      btnLimpar.addEventListener("click", () => {
+        linkInput.value = "";
+        atualizarEstadoInput();
+        linkInput.focus();
+      });
+
+      $("btnColar").addEventListener("click", async () => {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          showToast("Seu navegador bloqueou o acesso à área de transferência. Use Ctrl+V.", true);
+          linkInput.focus();
+          return;
+        }
+        try {
+          const texto = await navigator.clipboard.readText();
+          if (texto) {
+            linkInput.value = texto.trim();
+            atualizarEstadoInput();
+            showToast("Link colado!");
+          } else {
+            showToast("A área de transferência está vazia.", true);
+          }
+        } catch (_) {
+          showToast("Permissão negada para colar automaticamente. Use Ctrl+V.", true);
+          linkInput.focus();
+        }
+      });
+
+      /* ======================================================================
+         HISTÓRICO RECENTE (LOCALSTORAGE, MÁX 5 ITENS)
+         ====================================================================== */
+      function carregarHistorico() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+      }
+
+      function salvarNoHistorico(url) {
+        const plat = detectarPlataforma(url);
+        const label = plat === "tiktok" ? "TikTok" : (plat === "insta" ? "Instagram" : "Link");
+        const lista = carregarHistorico().filter(x => x.url !== url);
+        lista.unshift({ url, plat: label, data: new Date().toLocaleDateString("pt-BR") });
+        const cortada = lista.slice(0, 5);
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(cortada)); } catch (_) {}
+        renderHistorico();
+      }
+
+      function renderHistorico() {
+        const lista = carregarHistorico();
+        const wrap = $("historyWrap");
+        if (!lista.length) {
+          wrap.classList.add("hidden");
+          return;
+        }
+        wrap.classList.remove("hidden");
+        $("historyList").innerHTML = lista.map((item, idx) =>
+          '<button type="button" class="history-item" data-hidx="' + idx + '">' +
+            '<span class="history-plat">' + escapeHtml(item.plat) + "</span>" +
+            '<span class="history-url">' + escapeHtml(item.url) + "</span>" +
+            '<span class="mono" style="font-size:11px;color:var(--text-muted)">' + escapeHtml(item.data) + "</span>" +
+          "</button>"
+        ).join("");
+
+        $("historyList").querySelectorAll("[data-hidx]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const item = lista[parseInt(btn.dataset.hidx, 10)];
+            if (item) {
+              linkInput.value = item.url;
+              atualizarEstadoInput();
+              executarBusca();
+            }
+          });
+        });
+      }
+
+      $("btnClearHistory").addEventListener("click", () => {
+        try { localStorage.removeItem(HISTORY_KEY); } catch (_) {}
+        renderHistorico();
+        showToast("Histórico limpo");
+      });
+
+      /* ======================================================================
+         RENDERIZAÇÃO DE PRÉVIA & CARDS DE DOWNLOAD
+         ====================================================================== */
+      function setStatus(texto, tipo) {
+        const st = $("status");
+        st.className = tipo ? ("is-" + tipo) : "";
+        st.textContent = texto;
+      }
+
+      function renderPreview(data) {
+        if (!data || (!data.cover && !data.title)) return;
+        const card = document.createElement("div");
+        card.className = "preview-card";
+        const autor = data.author && (data.author.nickname || data.author.unique_id) ? "@" + (data.author.unique_id || data.author.nickname) : "";
+        const dur = formatDuration(data.duration);
+        const fallbackImg = "https://placehold.co/180x180/161622/A1A1B5?text=Video";
+        card.innerHTML =
+          (data.cover ? '<img class="preview-thumb" src="' + escapeHtml(data.cover) + '" alt="Capa do vídeo" onerror="this.src=\'' + fallbackImg + '\'">' : "") +
+          '<div class="preview-meta">' +
+            '<div class="preview-title">' + escapeHtml(data.title || "Vídeo encontrado") + "</div>" +
+            '<div class="preview-chips">' +
+              (autor ? "<span>" + escapeHtml(autor) + "</span>" : "") +
+              (dur ? "<span>&middot; " + escapeHtml(dur) + "</span>" : "") +
+            "</div>" +
+          "</div>";
+        $("resultado").appendChild(card);
+      }
+
+      function mostrarOpcao(url, rotulo, subtitulo) {
+        const card = document.createElement("div");
+        card.className = "download-card";
+        card.innerHTML =
+          '<div class="dl-left">' +
+            '<div class="dl-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>' +
+            '<div><div class="dl-label">' + escapeHtml(rotulo) + '</div><div class="dl-sub">' + escapeHtml(subtitulo || "Link direto pronto para download") + "</div></div>" +
+          "</div>" +
+          '<div class="dl-actions">' +
+            '<a class="btn-dl" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Baixar agora</a>' +
+            '<button type="button" class="btn-copy-url">Copiar URL</button>' +
+          "</div>";
+
+        card.querySelector(".btn-copy-url").addEventListener("click", async () => {
+          const ok = await copiarTexto(url);
+          if (ok) showToast("URL direta copiada!");
+          else showToast("Não foi possível copiar a URL.", true);
+        });
+
+        $("resultado").appendChild(card);
+      }
+
+      /* ======================================================================
+         LÓGICA DE BUSCA (100% FIEL AOS ENDPOINTS ORIGINAIS)
+         ====================================================================== */
+      async function buscarTikTok(url) {
+        const r = await fetch("https://www.tikwm.com/api/?url=" + encodeURIComponent(url));
+        const j = await r.json();
+        if (j && j.data && (j.data.play || j.data.hdplay)) {
+          renderPreview(j.data);
+          const principal = j.data.hdplay || j.data.play;
+          mostrarOpcao(principal, "Baixar sem marca d'água", j.data.hdplay ? "Qualidade HD · MP4 limpo" : "Qualidade padrão · MP4 limpo");
+          if (j.data.hdplay && j.data.play && j.data.hdplay !== j.data.play) {
+            mostrarOpcao(j.data.play, "Baixar versão padrão (SD)", "Arquivo mais leve · MP4");
+          }
+          if (j.data.music) {
+            mostrarOpcao(j.data.music, "Baixar apenas áudio (MP3)", "Trilha sonora original");
+          }
+          return true;
+        }
+        return false;
+      }
+
+      async function buscarCobalt(url) {
+        try {
+          const r = await fetch("https://baixa-tudo-cobalt.onrender.com/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ url: url, videoQuality: "1080" })
+          });
+          const j = await r.json();
+          if (j && j.url) {
+            mostrarOpcao(j.url, "Baixar vídeo", "Servidor alternativo · HD");
+            return true;
+          }
+          if (j && j.picker && j.picker.length) {
+            j.picker.forEach((p, i) => mostrarOpcao(p.url, "Baixar opção " + (i + 1), "Item " + (i + 1) + " da publicação"));
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      let buscando = false;
+
+      async function executarBusca() {
+        if (buscando) return;
+        const url = linkInput.value.trim();
+        $("resultado").innerHTML = "";
+        $("slowHint").classList.add("hidden");
+
+        if (!/^https?:\/\//i.test(url)) {
+          setStatus("Cole um link válido (começando com https://) primeiro.", "err");
+          const shell = $("inputShell");
+          shell.classList.remove("shake");
+          void shell.offsetWidth;
+          shell.classList.add("shake");
+          linkInput.focus();
+          return;
+        }
+
+        buscando = true;
+        const btn = $("baixar");
+        btn.disabled = true;
+        $("baixarLabel").innerHTML = '<span class="spinner"></span> Buscando vídeo…';
+        $("loadingBar").classList.remove("hidden");
+        setStatus("Buscando a versão limpa…", "loading");
+        const t0=Date.now();const rel=setInterval(()=>{const seg=Math.floor((Date.now()-t0)/1000);if(seg>=8)setStatus("Acordando o servidor… "+seg+"s — na primeira vez depois de um tempo parado pode levar até 1 minuto. Não fecha a página, tá quase.","loading")},1000);
+        const pararRel=()=>clearInterval(rel);
+
+        const slowTimer = setTimeout(() => {
+          if (buscando) $("slowHint").classList.remove("hidden");
+        }, 4000);
+
+        try {
+          let ok = false;
+
+          if (/tiktok\.com/i.test(url)) {
+            try { ok = await buscarTikTok(url); } catch (_) { ok = false; }
+          }
+
+          if (!ok) {
+            try {
+              const r = await fetch("https://baixa-tudo-y1j7.onrender.com/baixar?url=" + encodeURIComponent(url));
+              const j = await r.json();
+              if (j && j.opcoes && j.opcoes.length) {
+                j.opcoes.forEach((o, i) => {
+                  mostrarOpcao(o.url, "Baixar " + (o.rotulo || ("opção " + (i + 1))), "Link pronto para download");
+                });
+                ok = true;
+              }
+            } catch (_) { ok = false; }
+          }
+
+          if (!ok) {
+            ok = await buscarCobalt(url);
+          }
+
+          if (ok) {
+            pararRel();setStatus("Pronto! Clique no botão abaixo para baixar.", "ok");
+            salvarNoHistorico(url);
+            showToast("Vídeo pronto para download!");
+          } else {
+            pararRel();setStatus("A rede bloqueou esse link agora. Tente novamente em instantes ou teste outro link.", "err");
+            showToast("A rede bloqueou esse link agora.", true);
+          }
+        } catch (_) {
+          pararRel();setStatus("A rede bloqueou esse link agora. Tente novamente em instantes ou teste outro link.", "err");
+          showToast("Erro ao buscar o vídeo.", true);
+        } finally {
+          clearTimeout(slowTimer);
+          buscando = false;
+          btn.disabled = false;
+          $("baixarLabel").textContent = "Baixar vídeo";
+          $("loadingBar").classList.add("hidden");
+          $("slowHint").classList.add("hidden");
+        }
+      }
+
+      $("baixar").addEventListener("click", executarBusca);
+
+      /* ======================================================================
+         FAVORITOS & COMPARTILHAMENTO
+         ====================================================================== */
+      $("btnFavoritar").addEventListener("click", () => {
+        const isMac = /Mac/i.test(navigator.platform || navigator.userAgent);
+        showToast("Pressione " + (isMac ? "Cmd + D" : "Ctrl + D") + " para salvar nos favoritos!");
+      });
+
+      (function initShare() {
+        const url = location.href.split("#")[0];
+        const titulo = document.title;
+        $("shareWa").onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(titulo + " " + url), "_blank"); if(false) $("shareWa").href = "https://wa.me/?text=" + encodeURIComponent(titulo + " " + url);
+        $("shareFb").onclick = () => window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url), "_blank"); if(false) $("shareFb").href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
+        $("shareX").onclick = () => window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(titulo) + "&url=" + encodeURIComponent(url), "_blank"); if(false) $("shareX").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(titulo) + "&url=" + encodeURIComponent(url);
+
+        $("btnCopiarSite").addEventListener("click", async () => {
+          const ok = await copiarTexto(url);
+          if (ok) showToast("Link do BaixaTudo copiado!");
+          else showToast("Não foi possível copiar o link.", true);
+        });
+      })();
+
+      renderHistorico();
+    })();
+  </script>
+</body>
+</html>
