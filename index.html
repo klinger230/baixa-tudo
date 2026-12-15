@@ -1,0 +1,58 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BaixaTudo — vídeo de qualquer rede, sem marca d'água</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0b0b10;color:#f4f4f5}
+.wrap{max-width:860px;margin:0 auto;padding:48px 20px}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.02;margin:10px 0}
+h1 em{color:#a78bfa;font-style:normal}.sub{color:#a1a1aa;font-size:18px}
+.redes{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0}
+.rede{border:1px solid #2a2a35;border-radius:999px;padding:8px 14px;font-size:13px;letter-spacing:.08em}
+.rede b{color:#a78bfa}
+.caixa{background:#14141c;border:1px solid #262633;border-radius:20px;padding:22px}
+input{width:100%;padding:16px;border-radius:14px;border:1px solid #333344;background:#0b0b10;color:#fff;font-size:16px}
+button{width:100%;margin-top:12px;padding:16px;border:0;border-radius:14px;background:#7c3aed;color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+#status{margin-top:14px;color:#c4b5fd;min-height:24px}
+#resultado a{display:block;margin-top:10px;background:#1e1b2e;border:1px solid #7c3aed;color:#fff;padding:14px;border-radius:14px;text-decoration:none;font-weight:700}
+.nota{color:#71717a;font-size:13px;margin-top:18px;line-height:1.6}
+@keyframes sobe{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.wrap>*{animation:sobe .8s ease both}.wrap>*:nth-child(2){animation-delay:.08s}.wrap>*:nth-child(3){animation-delay:.16s}.wrap>*:nth-child(4){animation-delay:.24s}
+</style></head><body><div class="wrap">
+<div style="color:#a78bfa;letter-spacing:.2em;font-size:12px">BAIXATUDO · GRÁTIS · SEM CADASTRO</div>
+<h1>Colou o link,<br>baixou <em>sem marca d'água</em>.</h1>
+<p class="sub">YouTube, X/Twitter, Instagram, TikTok e Kwai num conversor só.</p>
+<div class="redes"><span class="rede"><b>▶</b> YouTube</span><span class="rede"><b>𝕏</b> Twitter</span><span class="rede"><b>◎</b> Instagram</span><span class="rede"><b>♪</b> TikTok sem marca</span><span class="rede"><b>K</b> Kwai sem marca</span></div>
+<div class="caixa">
+<input id="link" placeholder="Cole o link do vídeo aqui…">
+<button id="baixar">Baixar vídeo</button>
+<div id="status"></div><div id="resultado"></div>
+</div>
+<p class="nota">TikTok e Kwai: buscamos a versão limpa, sem a marca d'água. Baixe só conteúdo seu ou com permissão do dono. Se uma rede bloquear, o site avisa na hora — sem fingir que baixou.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function mostrar(url,rotulo){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='⬇ '+rotulo;$('resultado').appendChild(a)}
+async function tiktok(url){
+ const r=await fetch('https://www.tikwm.com/api/?url='+encodeURIComponent(url));
+ const j=await r.json();
+ if(j&&j.data&&(j.data.play||j.data.hdplay)){mostrar(j.data.hdplay||j.data.play,'Baixar sem marca d\u2019água');return true}
+ return false}
+async function cobalt(url){
+ const r=await fetch('https://api.cobalt.tools/',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({url:url,videoQuality:'1080'})});
+ const j=await r.json();
+ if(j&&(j.url)){mostrar(j.url,'Baixar vídeo');return true}
+ if(j&&j.picker){j.picker.forEach((p,i)=>mostrar(p.url,'Baixar opção '+(i+1)));return true}
+ return false}
+$('baixar').addEventListener('click',async()=>{
+ const url=$('link').value.trim();$('resultado').innerHTML='';
+ if(!/^https?:\/\//.test(url)){$('status').textContent='Cola um link válido primeiro.';return}
+ $('status').textContent='Buscando a versão limpa…';
+ try{
+  let ok=false;
+  if(/tiktok\.com/.test(url))ok=await tiktok(url);
+  if(!ok){const r=await fetch('https://baixa-tudo-y1j7.onrender.com/baixar?url='+encodeURIComponent(url));
+   const j=await r.json();
+   if(j.opcoes&&j.opcoes.length){j.opcoes.forEach((o,i)=>mostrar(o.url,'Baixar '+(o.rotulo||('opção '+(i+1)))));ok=true}}
+  $('status').textContent=ok?'Pronto! Clica pra baixar.':'A rede bloqueou esse link agora. Tenta de novo em instantes ou outro link.';
+ }catch(e){$('status').textContent='A rede bloqueou esse link agora. Tenta de novo em instantes.'}
+});
+</script></body></html>
